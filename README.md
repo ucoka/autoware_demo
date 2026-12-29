@@ -11,6 +11,7 @@ Docker で Autoware 2.1.1 (ROS 2 Jazzy) のデモを動かすためのスクリ�
 ## 必要なもの
 
 - Docker と X11 (Xwayland 可) のデスクトップ環境
+- NVIDIA の GPU と nvidia-container-toolkit (なければ `AW_RENDER=software` を指定)
 - `~/autoware_map` に置いたサンプル地図
 
 イメージがなければ、初回起動時に自動でダウンロードされます。
@@ -27,7 +28,7 @@ common/      全デモ共用。Docker の起動オプション (autoware.sh)、�
 
 1. ディレクトリを作り、`planning-sim/start.sh` をコピーする
 2. `AW_NAME` (コンテナ名) と、`aw_run` に渡す起動コマンドを変える
-3. 必要なら `aw_run` の前に、追加の Docker オプション (`AW_DOCKER_ARGS=(--gpus all)` など) や、別のイメージ (`AW_IMAGE=universe-cuda-jazzy-2.1.1` など) を指定する
+3. 必要なら `aw_run` の前に、追加の Docker オプション (`AW_DOCKER_ARGS=(-v ...)` など) や、別のイメージ (`AW_IMAGE=universe-cuda-jazzy-2.1.1` など) を指定する
 4. 走行を自動化するなら、`common/awdemo.py` を使った Python スクリプトを書き、`aw_python` で実行する (例: `planning-sim/drive.sh`)
 5. 上のデモ一覧に 1 行足す
 
@@ -35,7 +36,7 @@ common/      全デモ共用。Docker の起動オプション (autoware.sh)、�
 
 ## この構成にしている理由
 
-- **ソフトウェア描画:** RTX 2060 / ドライバ 560.35.05 の環境では、NVIDIA 描画にすると RViz が `libGLX_nvidia` 内で segfault する。
+- **描画:** 標準は NVIDIA の GPU 描画。Ubuntu 26.04 と古いドライバ 560.35.05 の組み合わせでは、RViz も `glxgears` も `libGLX_nvidia` 内で segfault した。ドライバ 620.85.02 とカーネル 7.0 への更新で解消した (RTX 2060)。GPU を使えない環境では `AW_RENDER=software ./start.sh` で起動する。
 - **`common/cyclonedds.xml`:** イメージ標準の設定は 10MB の受信バッファを必須とし、ホストの `net.core.rmem_max` が小さいと起動に失敗するため、その条件を外した。
 - **`--net=host` を使わない:** ROS の通信をコンテナ内に閉じ、ホストの設定変更を不要にするため。
 

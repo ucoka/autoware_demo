@@ -7,6 +7,7 @@
 #   AW_NAME          container name (required)
 #   AW_IMAGE         image tag (default: below)
 #   AW_DOCKER_ARGS   array of extra "docker run" options (optional)
+#   AW_RENDER        "nvidia" (default) or "software", if RViz crashes on the GPU
 #
 # Paths inside the container: /autoware_map and /autoware_demo
 # (this repository), both read-only, and /autoware.rviz
@@ -16,8 +17,7 @@ AW_IMAGE=${AW_IMAGE:-universe-jazzy-2.1.1}
 
 aw_run() {
     local opts=(--rm -i --name "${AW_NAME:?}" --hostname "$(hostname)" --shm-size=2g --cap-add=NET_ADMIN
-        # Software rendering: RViz crashes in libGLX_nvidia on this PC
-        -e LIBGL_ALWAYS_SOFTWARE=1 -e __GLX_VENDOR_LIBRARY_NAME=mesa -e QT_X11_NO_MITSHM=1
+        -e QT_X11_NO_MITSHM=1
         -e DISPLAY="$DISPLAY" -e XAUTHORITY=/tmp/.xauth
         -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)"
         -v "$XAUTHORITY":/tmp/.xauth:ro -v /tmp/.X11-unix:/tmp/.X11-unix:ro
@@ -25,6 +25,11 @@ aw_run() {
         -v "$AW_COMMON/autoware.rviz":/autoware.rviz:ro
         -v "$AW_COMMON/..":/autoware_demo:ro
         -v "$HOME/autoware_map":/autoware_map:ro)
+    if [ "${AW_RENDER:-nvidia}" = software ]; then
+        opts+=(-e LIBGL_ALWAYS_SOFTWARE=1 -e __GLX_VENDOR_LIBRARY_NAME=mesa)
+    else
+        opts+=(--gpus all -e NVIDIA_DRIVER_CAPABILITIES=all)
+    fi
     [ -t 0 ] && [ -t 1 ] && opts+=(-t)
     docker run "${opts[@]}" "${AW_DOCKER_ARGS[@]}" "ghcr.io/autowarefoundation/autoware:$AW_IMAGE" "$@"
 }
