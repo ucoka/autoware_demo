@@ -28,7 +28,10 @@ aw_run() {
     if [ "${AW_RENDER:-nvidia}" = software ]; then
         opts+=(-e LIBGL_ALWAYS_SOFTWARE=1 -e __GLX_VENDOR_LIBRARY_NAME=mesa)
     else
-        opts+=(--gpus all -e NVIDIA_DRIVER_CAPABILITIES=all)
+        # Without /dev/dri the 3D view stays black. Bind-mount it instead of using --device,
+        # to keep the host's access rights for the non-root user in the container.
+        opts+=(--gpus all -e NVIDIA_DRIVER_CAPABILITIES=all
+            -v /dev/dri:/dev/dri --device-cgroup-rule "c 226:* rw")
     fi
     [ -t 0 ] && [ -t 1 ] && opts+=(-t)
     docker run "${opts[@]}" "${AW_DOCKER_ARGS[@]}" "ghcr.io/autowarefoundation/autoware:$AW_IMAGE" "$@"

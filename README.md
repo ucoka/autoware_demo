@@ -36,7 +36,7 @@ common/      全デモ共用。Docker の起動オプション (autoware.sh)、�
 
 ## この構成にしている理由
 
-- **描画:** 標準は NVIDIA の GPU 描画。Ubuntu 26.04 と古いドライバ 560.35.05 の組み合わせでは、RViz も `glxgears` も `libGLX_nvidia` 内で segfault した。ドライバ 620.85.02 とカーネル 7.0 への更新で解消した (RTX 2060)。GPU を使えない環境では `AW_RENDER=software ./start.sh` で起動する。
+- **描画:** 標準は NVIDIA の GPU 描画。Ubuntu 26.04 と古いドライバ 560.35.05 の組み合わせでは、RViz も `glxgears` も `libGLX_nvidia` 内で segfault した。ドライバ 620.85.02 とカーネル 7.0 への更新で解消した (RTX 2060)。コンテナに `/dev/dri` を渡さないと、エラーは出ずに 3D 表示だけが黒くなる。GPU を使えない環境では `AW_RENDER=software ./start.sh` で起動する。
 - **`common/cyclonedds.xml`:** イメージ標準の設定は 10MB の受信バッファを必須とし、ホストの `net.core.rmem_max` が小さいと起動に失敗するため、その条件を外した。
 - **`--net=host` を使わない:** ROS の通信をコンテナ内に閉じ、ホストの設定変更を不要にするため。
 
