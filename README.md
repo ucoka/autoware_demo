@@ -7,6 +7,7 @@ Docker で Autoware 2.1.1 (ROS 2 Jazzy) のデモを動かすためのスクリ�
 | ディレクトリ | 内容 |
 |---|---|
 | [`planning-sim/`](planning-sim/README.md) | Planning Simulator (ルールベースの経路計画)。通常走行と、歩行者・駐車車両への対応 |
+| [`diffusion-planner/`](diffusion-planner/README.md) | 同じコースを AI の経路計画 (Diffusion Planner) で走る。GPU の計測付き |
 
 ## 必要なもの
 

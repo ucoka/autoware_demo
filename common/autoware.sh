@@ -5,7 +5,7 @@
 #
 # Set before calling:
 #   AW_NAME          container name (required)
-#   AW_IMAGE         image tag (default: below)
+#   AW_IMAGE         official image tag, or a full image name with ":" (default: below)
 #   AW_DOCKER_ARGS   array of extra "docker run" options (optional)
 #   AW_RENDER        "nvidia" (default) or "software", if RViz crashes on the GPU
 #
@@ -34,7 +34,9 @@ aw_run() {
             -v /dev/dri:/dev/dri --device-cgroup-rule "c 226:* rw")
     fi
     [ -t 0 ] && [ -t 1 ] && opts+=(-t)
-    docker run "${opts[@]}" "${AW_DOCKER_ARGS[@]}" "ghcr.io/autowarefoundation/autoware:$AW_IMAGE" "$@"
+    local image=$AW_IMAGE
+    [[ $image == *:* ]] || image=ghcr.io/autowarefoundation/autoware:$image
+    docker run "${opts[@]}" "${AW_DOCKER_ARGS[@]}" "$image" "$@"
 }
 
 aw_python() {
