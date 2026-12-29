@@ -33,7 +33,6 @@ common/      全デモ共用。Docker の起動オプション (autoware.sh)、�
              走行操作の Python モジュール (awdemo.py)
 <デモ名>/    start.sh (起動)、README.md (使い方)、そのデモ専用のファイル
 docs/        測定結果などのまとめ
-LICENSES/    流用したファイルのライセンス
 ```
 
 ## デモの追加
@@ -52,7 +51,12 @@ LICENSES/    流用したファイルのライセンス
 - **`common/cyclonedds.xml`:** イメージ標準の設定は 10MB の受信バッファを必須とし、ホストの `net.core.rmem_max` が小さいと起動に失敗するため、その条件を外した。
 - **`--net=host` を使わない:** ROS の通信をコンテナ内に閉じ、ホストの設定変更を不要にするため。
 
+## ライセンス
+
+[Apache License 2.0](LICENSE)。流用したファイルの著作権表示は [`NOTICE`](NOTICE) にあります。
+AWSIM、AI モデル、地図、Docker イメージは含んでいません。それぞれの配布元のライセンスに従ってください。
+
 ## 出典
 
-`common/autoware.rviz` は [autoware_launch](https://github.com/autowarefoundation/autoware_launch) (Apache License 2.0) の `autoware.rviz` を元に、カメラの Target Frame を `base_link` に変更したものです。ライセンス本文と著作権表示は [`LICENSES/`](LICENSES) にあります。
+`common/autoware.rviz` は [autoware_launch](https://github.com/autowarefoundation/autoware_launch) (Apache License 2.0) の `autoware.rviz` を元に、カメラの Target Frame を `base_link` に変更したものです。
 `common/cyclonedds.xml` は Autoware 2.1.1 の Docker イメージに含まれる設定を元にしています。

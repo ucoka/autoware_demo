@@ -1,3 +1,11 @@
+autoware_demo
+Copyright 2026 Yushi Oka
+
+common/autoware.rviz and common/cyclonedds.xml are modified from files of Autoware.
+The notice of autoware_launch follows.
+
+---
+
 autowarefoundation/autoware_launch
 Copyright 2021 The Autoware Foundation
 
