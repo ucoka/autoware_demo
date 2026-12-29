@@ -10,11 +10,19 @@ Docker で Autoware 2.1.1 (ROS 2 Jazzy) のデモを動かすためのスクリ�
 | [`diffusion-planner/`](diffusion-planner/README.md) | 同じコースを AI の経路計画 (Diffusion Planner) で走る。GPU の計測付き |
 | [`awsim/`](awsim/README.md) | 新宿を再現した 3D シミュレータ AWSIM の中を、LiDAR とカメラの認識も含めて自動運転する |
 
+どのデモにどのくらいの PC が要るかは、[必要な PC の性能](docs/hardware.md)にまとめています。
+
 ## 必要なもの
 
 - Docker と X11 (Xwayland 可) のデスクトップ環境
 - NVIDIA の GPU と nvidia-container-toolkit (なければ `AW_RENDER=software` を指定)
-- `~/autoware_map` に置いたサンプル地図
+- Autoware のサンプル地図 (約 16MB)。`awsim` だけなら不要
+
+  ```bash
+  mkdir -p ~/autoware_map && cd ~/autoware_map
+  curl -L -o sample-map-planning.zip 'https://docs.google.com/uc?export=download&id=1499_nsbUbIeturZaDj7jhUownh5fvXHd'
+  unzip sample-map-planning.zip
+  ```
 
 イメージがなければ、初回起動時に自動でダウンロードされます。
 
@@ -24,6 +32,8 @@ Docker で Autoware 2.1.1 (ROS 2 Jazzy) のデモを動かすためのスクリ�
 common/      全デモ共用。Docker の起動オプション (autoware.sh)、通信設定、RViz 設定、
              走行操作の Python モジュール (awdemo.py)
 <デモ名>/    start.sh (起動)、README.md (使い方)、そのデモ専用のファイル
+docs/        測定結果などのまとめ
+LICENSES/    流用したファイルのライセンス
 ```
 
 ## デモの追加
@@ -44,5 +54,5 @@ common/      全デモ共用。Docker の起動オプション (autoware.sh)、�
 
 ## 出典
 
-`common/autoware.rviz` は [autoware_launch](https://github.com/autowarefoundation/autoware_launch) (Apache License 2.0) の `autoware.rviz` を元に、カメラの Target Frame を `base_link` に変更したものです。
+`common/autoware.rviz` は [autoware_launch](https://github.com/autowarefoundation/autoware_launch) (Apache License 2.0) の `autoware.rviz` を元に、カメラの Target Frame を `base_link` に変更したものです。ライセンス本文と著作権表示は [`LICENSES/`](LICENSES) にあります。
 `common/cyclonedds.xml` は Autoware 2.1.1 の Docker イメージに含まれる設定を元にしています。
