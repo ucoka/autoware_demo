@@ -11,7 +11,7 @@ for T,t in((RouteState,'/api/routing/state'),(OperationModeState,'/api/operation
     n.create_subscription(T,t,lambda m,t=t:st.__setitem__(t,m),q)
 n.create_subscription(Odometry,'/localization/kinematic_state',lambda m:st.__setitem__('odom',m),1)
 from autoware_planning_msgs.msg import Trajectory
-for t in('/planning/trajectory','/planning/scenario_planning/trajectory'): n.create_subscription(Trajectory,t,lambda m:st.__setitem__('traj',m),1)
+for t in('/planning/trajectory',): n.create_subscription(Trajectory,t,lambda m:st.__setitem__('traj',m),1)
 def gap(a,b): return math.hypot(a.x-b.x,a.y-b.y)
 def at_start(): return gap(st['odom'].pose.pose.position,S.position)<1.0
 def fresh_traj():
