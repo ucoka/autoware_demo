@@ -1,4 +1,6 @@
 #!/bin/bash
-# Drive the simulated car about 100 m along a fixed route of sample-map-planning
-D=$(dirname "$(readlink -f "$0")")
-docker exec -i autoware-planning-sim bash -c 'source /opt/autoware/setup.bash; python3 -' < "$D/drive.py" 2>&1
+# Drive about 100 m along a fixed route of sample-map-planning
+# Usage: ./drive.sh [clear|pedestrian|parked-car|blocking-car]
+source "$(dirname "$(readlink -f "$0")")/../common/autoware.sh"
+AW_NAME=autoware-planning-sim
+aw_python planning-sim/drive.py "$@"

@@ -6,7 +6,7 @@ Docker で Autoware 2.1.1 (ROS 2 Jazzy) のデモを動かすためのスクリ�
 
 | ディレクトリ | 内容 |
 |---|---|
-| [`planning-sim/`](planning-sim/README.md) | Planning Simulator (ルールベースの経路計画) |
+| [`planning-sim/`](planning-sim/README.md) | Planning Simulator (ルールベースの経路計画)。通常走行と、歩行者・駐車車両への対応 |
 
 ## 必要なもの
 
@@ -18,7 +18,8 @@ Docker で Autoware 2.1.1 (ROS 2 Jazzy) のデモを動かすためのスクリ�
 ## 構成
 
 ```text
-common/      Docker の起動オプション (autoware.sh)、通信設定、RViz 設定。全デモ共用
+common/      全デモ共用。Docker の起動オプション (autoware.sh)、通信設定、RViz 設定、
+             走行操作の Python モジュール (awdemo.py)
 <デモ名>/    start.sh (起動)、README.md (使い方)、そのデモ専用のファイル
 ```
 
@@ -27,7 +28,8 @@ common/      Docker の起動オプション (autoware.sh)、通信設定、RViz
 1. ディレクトリを作り、`planning-sim/start.sh` をコピーする
 2. `AW_NAME` (コンテナ名) と、`aw_run` に渡す起動コマンドを変える
 3. 必要なら `aw_run` の前に、追加の Docker オプション (`AW_DOCKER_ARGS=(--gpus all)` など) や、別のイメージ (`AW_IMAGE=universe-cuda-jazzy-2.1.1` など) を指定する
-4. 上のデモ一覧に 1 行足す
+4. 走行を自動化するなら、`common/awdemo.py` を使った Python スクリプトを書き、`aw_python` で実行する (例: `planning-sim/drive.sh`)
+5. 上のデモ一覧に 1 行足す
 
 全デモの版を上げるときは、`common/autoware.sh` の `AW_IMAGE` の初期値を変えます。
 

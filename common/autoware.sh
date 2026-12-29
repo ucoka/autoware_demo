@@ -1,13 +1,15 @@
 # shellcheck shell=bash
 # Shared by all demos: source this file, then call
-#   aw_run <command...>
+#   aw_run <command...>              start the container and run a command in it
+#   aw_python <file.py> [args...]    run a script of this repository in that container
 #
 # Set before calling:
 #   AW_NAME          container name (required)
 #   AW_IMAGE         image tag (default: below)
 #   AW_DOCKER_ARGS   array of extra "docker run" options (optional)
 #
-# Paths inside the container: /autoware_map (maps, read-only), /autoware.rviz
+# Paths inside the container: /autoware_map and /autoware_demo
+# (this repository), both read-only, and /autoware.rviz
 
 AW_COMMON=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")
 AW_IMAGE=${AW_IMAGE:-universe-jazzy-2.1.1}
@@ -21,7 +23,16 @@ aw_run() {
         -v "$XAUTHORITY":/tmp/.xauth:ro -v /tmp/.X11-unix:/tmp/.X11-unix:ro
         -v "$AW_COMMON/cyclonedds.xml":/home/aw/cyclonedds.xml:ro
         -v "$AW_COMMON/autoware.rviz":/autoware.rviz:ro
+        -v "$AW_COMMON/..":/autoware_demo:ro
         -v "$HOME/autoware_map":/autoware_map:ro)
     [ -t 0 ] && [ -t 1 ] && opts+=(-t)
     docker run "${opts[@]}" "${AW_DOCKER_ARGS[@]}" "ghcr.io/autowarefoundation/autoware:$AW_IMAGE" "$@"
+}
+
+aw_python() {
+    local tty=()
+    [ -t 0 ] && [ -t 1 ] && tty=(-t)
+    # shellcheck disable=SC2016 # expanded inside the container
+    docker exec -i "${tty[@]}" -e PYTHONDONTWRITEBYTECODE=1 "${AW_NAME:?}" \
+        bash -c 'source /opt/autoware/setup.bash; exec python3 "/autoware_demo/$0" "$@"' "$@"
 }
